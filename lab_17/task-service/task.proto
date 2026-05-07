@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+service TaskService {
+  rpc GetTasks (Empty) returns (TaskList);
+  rpc CreateTask (Task) returns (TaskResponse);
+}
+
+message Empty {}
+
+message Task {
+  string title = 1;
+}
+
+message TaskResponse {
+  int32 id = 1;
+}
+
+message TaskList {
+  repeated Task tasks = 1;
+}

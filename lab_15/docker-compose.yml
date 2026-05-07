@@ -1,0 +1,30 @@
+version: '3.8'
+services:
+  rest:
+    build: 
+      context: ./rest
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 128M
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/api/users/1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  grpc:
+    build:
+      context: ./grpc
+      dockerfile: Dockerfile  
+    ports:
+      - "9090:9090"
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 128M

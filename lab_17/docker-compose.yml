@@ -1,0 +1,20 @@
+version: "3.9"
+
+services:
+  api-gateway:
+    build: ./api-gateway
+    ports:
+      - "8000:8000"
+    depends_on:
+      - task-service
+      - user-service
+
+  task-service:
+    build: ./task-service
+    ports:
+      - "50051:50051"
+
+  user-service:
+    build: ./user-service
+    ports:
+      - "50052:50052"

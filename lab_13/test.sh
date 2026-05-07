@@ -1,0 +1,1 @@
+pytest test_helm_chart.py -v -s

@@ -1,0 +1,47 @@
+image: docker:27
+
+services:
+  - docker:27-dind
+
+variables:
+  DOCKER_TLS_CERTDIR: "/certs"
+  IMAGE_NAME: "yourusername/yourapp"  # Замените
+
+stages:
+  - lint
+  - test
+  - build
+  - publish
+
+lint:
+  stage: lint
+  image: python:3.11
+  script:
+    - pip install flake8
+    - flake8 .
+
+test:
+  stage: test
+  image: python:3.11
+  script:
+    - pip install pytest
+    - pytest
+  needs: []
+
+build:
+  stage: build
+  script:
+    - docker build --cache-from $IMAGE_NAME:latest -t $IMAGE_NAME:$CI_COMMIT_SHA .
+  artifacts:
+    paths:
+      - $IMAGE_NAME:$CI_COMMIT_SHA.tar  # Сохранить как артефакт
+    expire_in: 1 week
+
+publish:
+  stage: publish
+  script:
+    - echo $DOCKER_PASSWORD | docker login -u $DOCKER_USERNAME --password-stdin
+    - docker tag $IMAGE_NAME:$CI_COMMIT_SHA $IMAGE_NAME:latest
+    - docker push $IMAGE_NAME:latest
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
