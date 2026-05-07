@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>events-s18 - WebRTC P2P Chat</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>events-s18: P2P Chat</h1>
+  <textarea id="chat" readonly></textarea><br>
+  <input id="message" type="text" placeholder="Type a message...">
+  <button id="send">Send</button>
+
+  <script>
+    const project_code = "events-s18";
+
+    // 1️⃣ Подключаемся к signaling серверу (FastAPI WebSocket)
+    const ws = new WebSocket(`ws://${window.location.host}/ws`);
+
+    // 2️⃣ Создаём RTCPeerConnection
+    let pc = new RTCPeerConnection();
+
+    // 3️⃣ Создаём DataChannel
+    let dataChannel = pc.createDataChannel("chat");
+    dataChannel.onopen = () => console.log("DataChannel open");
+    dataChannel.onmessage = e => {
+        document.getElementById("chat").value += "Peer: " + e.data + "\n";
+    };
+
+    // 4️⃣ Отправка сообщений
+    document.getElementById("send").onclick = () => {
+        const msg = document.getElementById("message").value;
+        dataChannel.send(msg);
+        document.getElementById("chat").value += "Me: " + msg + "\n";
+        document.getElementById("message").value = "";
+    };
+
+    // 5️⃣ ICE candidates
+    pc.onicecandidate = event => {
+        if (event.candidate) {
+            ws.send(JSON.stringify({ type: "ice", candidate: event.candidate }));
+        }
+    };
+
+    // 6️⃣ Получение DataChannel от пира
+    pc.ondatachannel = event => {
+        dataChannel = event.channel;
+        dataChannel.onmessage = e => {
+            document.getElementById("chat").value += "Peer: " + e.data + "\n";
+        };
+    };
+
+    // 7️⃣ Обработка сообщений через signaling
+    ws.onmessage = async (msg) => {
+        const data = JSON.parse(msg.data);
+        if (data.type === "offer") {
+            await pc.setRemoteDescription(new RTCSessionDescription(data.offer));
+            const answer = await pc.createAnswer();
+            await pc.setLocalDescription(answer);
+            ws.send(JSON.stringify({ type: "answer", answer }));
+        } else if (data.type === "answer") {
+            await pc.setRemoteDescription(new RTCSessionDescription(data.answer));
+        } else if (data.type === "ice") {
+            try {
+                await pc.addIceCandidate(data.candidate);
+            } catch (e) { console.error(e); }
+        }
+    };
+
+    // 8️⃣ Создаём оффер, если WebSocket открылся первым
+    async function createOffer() {
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+        ws.send(JSON.stringify({ type: "offer", offer }));
+    }
+
+    ws.onopen = () => {
+        console.log("Connected to signaling server");
+        createOffer();
+    };
+  </script>
+</body>
+</html>

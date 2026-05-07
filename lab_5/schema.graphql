@@ -1,0 +1,14 @@
+type Notification {
+  id: ID!
+  message: String!
+  channel: String!
+}
+
+type Query {
+  notifications: [Notification!]!
+  notification(id: ID!): Notification
+}
+
+type Mutation {
+  createNotification(message: String!, channel: String!): Notification!
+}

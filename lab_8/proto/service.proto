@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package products.v1;
+
+service ProductsService {
+    // Unary метод
+    rpc GetProduct(ProductRequest) returns (ProductResponse);
+
+    // Server Streaming метод
+    rpc SubscribeProducts(SubscribeRequest) returns (stream ProductResponse);
+}
+
+message ProductRequest {
+    string id = 1;
+}
+
+message SubscribeRequest {
+    int32 limit = 1; // сколько обновлений вернуть
+}
+
+message ProductResponse {
+    string id = 1;
+    string name = 2;
+    float price = 3;
+}

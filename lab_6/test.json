@@ -1,0 +1,21 @@
+{
+  "group": "332",
+  "student_id": "s18",
+  "week": "06",
+  "resource": "reviews",
+  "singular": "review",
+  "extra_field": {
+    "name": "rating",
+    "type": "int"
+  },
+  "service": {
+    "name": "reviews-svc-s18",
+    "port": 8149
+  },
+  "graphql": {
+    "type": "Review",
+    "query": "reviews",
+    "mutation": "createReview"
+  },
+  "project_code": "reviews-s18"
+}
